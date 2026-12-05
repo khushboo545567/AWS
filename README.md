@@ -2,13 +2,6 @@
 
 Welcome! This repository documents my hands-on practice with **Amazon Web Services (AWS)**. Each folder is a separate lab with step-by-step instructions, screenshots, and what I learned.
 
-## About Me
-
-I'm Khushboo Kumar, and I'm learning cloud computing with AWS. I build every lab myself in a real AWS account and document the process here.
-
-- LinkedIn: [your-profile-link](https://linkedin.com/in/your-profile)
-- Email: your-email@example.com
-
 ## Projects
 
 | Service | What I Practiced | Status |

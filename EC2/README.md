@@ -24,8 +24,13 @@ The goal was to learn the full deployment path: launching a server, opening the 
 
 ### Screenshots
 
+Running application
 ![Running app](docs/images/app-live.jpeg)
+
+creating EC2 instance
 ![Creating EC2 instance](docs/images/launch-instance.jpeg)
+
+EC2 instance launched
 ![EC2 instance launched](docs/images/launched.jpeg)
 
 ---
@@ -67,6 +72,8 @@ AWS/
 
 ## System Architecture
 
+<br>
+
 ![Architecture diagram](docs/images/architecture.png)
 
 ---
@@ -79,6 +86,8 @@ AWS/
 2. Chose **Ubuntu Server** as the AMI and a free-tier eligible instance type.
 3. Created a **key pair** (`.pem` file) for SSH login.
 4. Used the `launch-wizard-1` security group and launched the instance.
+
+<br>
 
 ![Launch instance](docs/images/launched.jpeg)
 
@@ -93,6 +102,8 @@ The Security Group is the instance's firewall. Inbound rules I added:
 | Custom TCP | 5000 | Express backend (direct access while testing)  |
 | HTTP       | 80   | Public access through Nginx                    |
 
+<br>
+
 ![Security group inbound rules](docs/images/security-inbound-rules.jpeg)
 
 ### Step 3: Allocate and attach an Elastic IP
@@ -101,6 +112,8 @@ A normal public IP changes every time the instance is stopped and started, which
 
 1. **EC2 → Network & Security → Elastic IPs → Allocate Elastic IP address**.
 2. Selected it, then **Actions → Associate Elastic IP address**, and chose my instance.
+
+<br>
 
 ![Elastic IP](docs/images/elasticip.jpeg)
 
@@ -112,6 +125,8 @@ From here on, I used the Elastic IP everywhere (SSH, browser, MongoDB Atlas allo
 chmod 400 your-key.pem        # Linux/Mac only; not needed on Windows
 ssh -i "your-key.pem" ubuntu@<ELASTIC_IP>
 ```
+
+<br>
 
 ![SSH connection](docs/images/ssh-connection.jpeg)
 
@@ -200,6 +215,8 @@ Check it from the server:
 curl http://localhost:5000/api/todos
 ```
 
+<br>
+
 ![PM2 process list](docs/images/pm2backend.jpeg)
 
 ### Step 10: Build and run the frontend (port 3000)
@@ -275,7 +292,9 @@ curl http://localhost/api/todos
 
 Visited `http://<ELASTIC_IP>` (or `http://<ELASTIC_IP>:3000` for the direct frontend) and added and deleted todos successfully.
 
-![Final result](docs/images/pm2f-b.jpeg)
+<br>
+
+![Final result](docs/images/app-live.jpeg)
 
 ---
 

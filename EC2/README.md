@@ -25,12 +25,17 @@ The goal was to learn the full deployment path: launching a server, opening the 
 ### Screenshots
 
 Running application
+<br>
 ![Running app](docs/images/app-live.jpeg)
 
+<br>
 creating EC2 instance
+<br>
 ![Creating EC2 instance](docs/images/launch-instance.jpeg)
 
+<br>
 EC2 instance launched
+<br>
 ![EC2 instance launched](docs/images/launched.jpeg)
 
 ---
@@ -71,6 +76,10 @@ AWS/
 ---
 
 ## System Architecture
+
+<br>
+<br>
+Architecture diagram
 
 <br>
 

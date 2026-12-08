@@ -121,6 +121,8 @@ curl http://localhost:5000/api/health
 
 Expected response: `{"status":"ok","db":"connected"}`
 
+<br>
+
 📸 _Screenshot: MySQL prompt and `SHOW TABLES;` on RDS_
 ![Show tables](docs/images/dbquery.jpeg)
 

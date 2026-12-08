@@ -69,6 +69,8 @@ RDS is protected by a security group, which works as a firewall. If a source isn
 
 The second rule is the important one. The source is the **EC2's security group**, not an IP address, so it keeps working even if the EC2's IP changes. I did not use "Anywhere (0.0.0.0/0)" because that would expose the database to the internet.
 
+<br>
+
 📸 _Screenshot: RDS security group inbound rules_
 ![RDS inbound rules](docs/images/in-rules.jpeg)
 
@@ -121,6 +123,8 @@ Expected response: `{"status":"ok","db":"connected"}`
 
 📸 _Screenshot: MySQL prompt and `SHOW TABLES;` on RDS_
 ![Show tables](docs/images/dbquery.jpeg)
+
+<br>
 
 📸 _Screenshot: health check showing connected_
 ![Health check](docs/images/dbhealth.jpeg)

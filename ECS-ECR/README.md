@@ -1,4 +1,4 @@
-**Deployed a full-stack Node.js application on serverless AWS ECS Fargate, with container images stored in Amazon ECR and logging integrated through CloudWatch, using the required IAM roles and configuration.**
+## Deployed a full-stack Node.js application on serverless AWS ECS Fargate, with container images stored in Amazon ECR and logging integrated through CloudWatch, using the required IAM roles and configuration.
 
 A beginner-friendly, hands-on project where I containerized a full-stack Todo app with **Docker**, stored the images in **Amazon ECR**, and ran them on **Amazon ECS (Fargate)**, with logs in **CloudWatch**.
 
@@ -459,7 +459,6 @@ In `todo-cluster`, use **Run new task** (or create a service):
 
 Wait until the task status is **RUNNING**.
 
-![Backend task in RUNNING state](screenshots/12-backend-task-running.png)
 
 ### 7.3 Open port 5000 in the security group
 
@@ -508,9 +507,15 @@ Open `http://<FRONTEND_ECS_IP>:3000`, add a todo, and check that it works end to
 
 > **Known limitation:** Fargate tasks get a **new public IP every time they restart**. If the backend restarts, the frontend breaks until you rebuild it with the new IP. The proper fix is an **Application Load Balancer** (see Next steps).
 
+<br>
+
 ![Frontend task definition](docs/images/frontend-taskdef.jpeg)
 
+<br>
+
 ![Backend and frontend tasks running on ECS](docs/images/tasks-run.jpeg)
+
+<br>
 
 ![Frontend app running on ECS](docs/images/frontend-ecs.jpeg)
 

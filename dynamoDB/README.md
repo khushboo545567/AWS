@@ -51,12 +51,8 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 
 ## Architecture
 
-```
- Test Event  ──►  insert-data-db (Lambda)  ──►  ┐
- Test Event  ──►  get-data-db    (Lambda)  ◄──► ├─ DynamoDB Table (db-demo)
- Test Event  ──►  delete-data-db (Lambda)  ──►  ┘
-```
->
+<br>
+
 > ![Architecture](docs/images/db-lambda-archi.png)
 
 ---
@@ -92,6 +88,8 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
    - Leave the sort key empty.
 5. Under **Table settings**, keep **Default settings** (On-demand capacity is a good, cheap choice for learning).
 6. Click **Create table** and wait until the status becomes **Active**.
+
+<br>
 
 > 📷 **Screenshot placeholder: Table showing Active status**
 >
@@ -169,10 +167,11 @@ def lambda_handler(event, context):
 
 The values come from the test event, so you can insert different records without editing the code.
 
+<br>
 
->
 > ![Create Insert Function](docs/images/lam1-created.jpeg)
 
+<br>
 
 > ![Insert Function Code](docs/images/lamb1-code.jpeg)
 
@@ -227,9 +226,8 @@ def lambda_handler(event, context):
         'body': json.dumps(result, default=decimal_default)
     }
 ```
+<br>
 
-
->
 > ![Get Function Code](docs/images/get-lem-code.jpeg)
 
 ---

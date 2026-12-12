@@ -91,7 +91,6 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 
 <br>
 
-> 📷 **Screenshot placeholder: Table showing Active status**
 >
 > ![Table Active](docs/images/db-creation.jpeg)
 

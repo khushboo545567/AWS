@@ -2,16 +2,16 @@
 
 ![AWS](https://img.shields.io/badge/AWS-Cloud-orange) ![DynamoDB](https://img.shields.io/badge/Amazon-DynamoDB-blue) ![Lambda](https://img.shields.io/badge/AWS-Lambda-yellow) ![Python](https://img.shields.io/badge/Python-3.12-green)
 
-A hands-on **serverless cloud project** built entirely on AWS. It uses **Amazon DynamoDB** as the NoSQL database and **three AWS Lambda functions** to insert, retrieve, and delete records, with no servers to manage.
+A hands-on **serverless cloud project** built entirely in the AWS Management Console. It uses **Amazon DynamoDB** as the NoSQL database and **three AWS Lambda functions** to insert, retrieve, and delete records, with no servers to manage.
 
-**Skills demonstrated:** AWS Console, DynamoDB table design, AWS Lambda (Python / boto3), IAM roles and permissions, CloudWatch logging, AWS CLI, serverless architecture.
+**Skills demonstrated:** AWS Console, DynamoDB table design, AWS Lambda (Python / boto3), IAM roles and permissions, CloudWatch logging, serverless architecture.
 
 ---
 
 ## What are DynamoDB and Lambda?
 
 ### Amazon DynamoDB
-**Amazon DynamoDB** is a fully managed **NoSQL database** service from AWS. Instead of tables with fixed columns like a traditional SQL database, it stores data as **items** (like rows) made of flexible **attributes**, and every item is identified by a **primary key** (here, `userId`). It is fast (single-digit millisecond responses), scales automatically, and you don't have to install, patch, or manage any database servers.
+**Amazon DynamoDB** is a fully managed **NoSQL database** service from AWS. Instead of tables with fixed columns like a traditional SQL database, it stores data as **items** (like rows) made of flexible **attributes**, and every item is identified by a **primary key** (here, `db_id`). It is fast (single-digit millisecond responses), scales automatically, and you don't have to install, patch, or manage any database servers.
 
 ### AWS Lambda
 **AWS Lambda** is a **serverless compute** service. You upload a small piece of code (a *function*), and AWS runs it only when it is triggered, for example by a test event, an API call, or a file upload. You pay only for the time your code runs, and there are no servers to provision or maintain.
@@ -25,9 +25,9 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 
 | Function | Purpose | DynamoDB operation |
 |---|---|---|
-| `InsertDataFunction` | Adds a new record to the table | `put_item` |
-| `GetDataFunction` | Retrieves one record by ID, or all records | `get_item` / `scan` |
-| `DeleteDataFunction` | Deletes a record by ID | `delete_item` |
+| `insert-data-db` | Adds a new record to the table | `put_item` |
+| `get-data-db` | Retrieves one record by ID, or all records | `get_item` / `scan` |
+| `delete-data-db` | Deletes a record by ID | `delete_item` |
 
 ## Table of Contents
 
@@ -40,7 +40,6 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 - [Step 5: Create the Delete Lambda Function](#step-5-create-the-delete-lambda-function)
 - [Step 6: Test the Functions](#step-6-test-the-functions)
 - [Step 7: Verify Data in DynamoDB](#step-7-verify-data-in-dynamodb)
-- [Optional: AWS CLI Commands](#optional-aws-cli-commands)
 - [Troubleshooting](#troubleshooting)
 - [Cleanup](#cleanup)
 - [Project Structure](#project-structure)
@@ -50,9 +49,9 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 ## Architecture
 
 ```
- Test Event / API  ──►  InsertDataFunction (Lambda)  ──►  ┐
- Test Event / API  ──►  GetDataFunction    (Lambda)  ◄──► ├─ DynamoDB Table (UserData)
- Test Event / API  ──►  DeleteDataFunction (Lambda)  ──►  ┘
+ Test Event  ──►  insert-data-db (Lambda)  ──►  ┐
+ Test Event  ──►  get-data-db    (Lambda)  ◄──► ├─ DynamoDB Table (db-demo)
+ Test Event  ──►  delete-data-db (Lambda)  ──►  ┘
 ```
 
 > 📷 **Screenshot placeholder: Architecture diagram (optional)**
@@ -65,20 +64,19 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 
 - An active **AWS account**
 - Access to the **AWS Management Console**
-- Basic familiarity with Python (the Lambda functions use **Python 3.12** and `boto3`, which is pre-installed in Lambda)
-- *(Optional)* [AWS CLI](https://aws.amazon.com/cli/) installed and configured with `aws configure`
+- Basic familiarity with Python (the Lambda functions use Python and `boto3`, which is pre-installed in Lambda)
 
 **Names used in this project** (you can change them, just keep them consistent):
 
 | Resource | Name |
 |---|---|
-| DynamoDB table | `UserData` |
-| Partition key | `userId` (String) |
-| Insert function | `InsertDataFunction` |
-| Get function | `GetDataFunction` |
-| Delete function | `DeleteDataFunction` |
+| DynamoDB table | `db-demo` |
+| Partition key | `db_id` (String) |
+| Insert function | `insert-data-db` |
+| Get function | `get-data-db` |
+| Delete function | `delete-data-db` |
 | IAM role | `LambdaDynamoDBRole` |
-| Region | Choose one (e.g. `ap-south-1`) and use it everywhere |
+| Region | Choose one (e.g. `ap-southeast-2`) and use it everywhere |
 
 ---
 
@@ -88,8 +86,8 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 2. Search for **DynamoDB** and open it.
 3. In the left menu, click **Tables → Create table**.
 4. Fill in:
-   - **Table name:** `UserData`
-   - **Partition key:** `userId` → type **String**
+   - **Table name:** `db-demo`
+   - **Partition key:** `db_id` → type **String**
    - Leave the sort key empty.
 5. Under **Table settings**, keep **Default settings** (On-demand capacity is a good, cheap choice for learning).
 6. Click **Create table** and wait until the status becomes **Active**.
@@ -106,7 +104,7 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 
 ## Step 2: Create an IAM Role for Lambda
 
-Lambda needs permission to read, write, and delete items in DynamoDB.
+Lambda needs permission to read, write, and delete items in DynamoDB. By default, a new Lambda function only gets permission to write logs, so without this step you would get an `AccessDeniedException` when the function tries to use the table.
 
 1. Open the **IAM** service → **Roles → Create role**.
 2. **Trusted entity type:** AWS service → **Use case:** Lambda → **Next**.
@@ -114,10 +112,13 @@ Lambda needs permission to read, write, and delete items in DynamoDB.
    - `AmazonDynamoDBFullAccess` *(fine for learning; use a least-privilege policy in production)*
    - `AWSLambdaBasicExecutionRole` *(lets Lambda write logs to CloudWatch)*
 4. **Role name:** `LambdaDynamoDBRole` → **Create role**.
+5. Attach the role to each function under **Configuration → Permissions → Edit → Use an existing role**.
 
 > 📷 **Screenshot placeholder: IAM role with attached policies**
 >
 > `![IAM Role](screenshots/03-iam-role.png)`
+
+> **Note:** Some AWS accounts (for example training or sandbox accounts) already provide a broad role such as `PowerUserRole` (policy `PowerUserAccess`), which also allows DynamoDB access. That is why a function can work without adding permissions yourself. A dedicated role with only the permissions needed is the better practice.
 
 **Least-privilege alternative (recommended for real projects):** instead of `AmazonDynamoDBFullAccess`, attach an inline policy like this (replace the region and account ID):
 
@@ -133,7 +134,7 @@ Lambda needs permission to read, write, and delete items in DynamoDB.
         "dynamodb:Scan",
         "dynamodb:DeleteItem"
       ],
-      "Resource": "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/UserData"
+      "Resource": "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/db-demo"
     }
   ]
 }
@@ -145,8 +146,8 @@ Lambda needs permission to read, write, and delete items in DynamoDB.
 
 1. Open the **Lambda** service → **Create function**.
 2. Choose **Author from scratch**:
-   - **Function name:** `InsertDataFunction`
-   - **Runtime:** Python 3.12
+   - **Function name:** `insert-data-db`
+   - **Runtime:** Python (latest available version)
    - **Permissions → Change default execution role → Use an existing role:** `LambdaDynamoDBRole`
 3. Click **Create function**.
 4. In the **Code** tab, replace the contents of `lambda_function.py` with the code below, then click **Deploy**.
@@ -155,34 +156,24 @@ Lambda needs permission to read, write, and delete items in DynamoDB.
 import json
 import boto3
 
-dynamodb = boto3.resource("dynamodb")
-table = dynamodb.Table("UserData")  # change if your table name is different
+dynamodb = boto3.resource('dynamodb')
+table = dynamodb.Table('db-demo')
 
 
 def lambda_handler(event, context):
-    try:
-        # Works with both a direct test event and API Gateway (body as string)
-        data = json.loads(event["body"]) if "body" in event else event
+    table.put_item(Item={
+        'db_id': event["db_id"],
+        'name': event["name"],
+        'email': event["email"]
+    })
 
-        if "userId" not in data:
-            return {
-                "statusCode": 400,
-                "body": json.dumps({"message": "userId is required"})
-            }
-
-        table.put_item(Item=data)
-
-        return {
-            "statusCode": 200,
-            "body": json.dumps({"message": "Data inserted successfully", "item": data})
-        }
-
-    except Exception as e:
-        return {
-            "statusCode": 500,
-            "body": json.dumps({"error": str(e)})
-        }
+    return {
+        'statusCode': 200,
+        'body': json.dumps('Data inserted successfully')
+    }
 ```
+
+The values come from the test event, so you can insert different records without editing the code.
 
 > 📷 **Screenshot placeholder: Create function page**
 >
@@ -196,10 +187,10 @@ def lambda_handler(event, context):
 
 ## Step 4: Create the Get Lambda Function
 
-Repeat the same steps as above with these changes:
+Create a second function the same way:
 
-- **Function name:** `GetDataFunction`
-- **Runtime:** Python 3.12
+- **Function name:** `get-data-db`
+- **Runtime:** Python (latest available version)
 - **Execution role:** `LambdaDynamoDBRole`
 
 Paste this code and click **Deploy**:
@@ -209,11 +200,11 @@ import json
 import boto3
 from decimal import Decimal
 
-dynamodb = boto3.resource("dynamodb")
-table = dynamodb.Table("UserData")  # change if your table name is different
+dynamodb = boto3.resource('dynamodb')
+table = dynamodb.Table('db-demo')
 
 
-# DynamoDB returns numbers as Decimal, which json can't serialize by default
+# DynamoDB returns numbers as Decimal, which json.dumps can't handle by default
 def decimal_default(obj):
     if isinstance(obj, Decimal):
         return int(obj) if obj % 1 == 0 else float(obj)
@@ -221,27 +212,27 @@ def decimal_default(obj):
 
 
 def lambda_handler(event, context):
-    try:
-        # If a userId is given, fetch that one item. Otherwise return all items.
-        user_id = event.get("userId")
+    # If a db_id is given, fetch that one item. Otherwise return all items.
+    db_id = event.get("db_id")
 
-        if user_id:
-            response = table.get_item(Key={"userId": user_id})
-            result = response.get("Item", {})
-        else:
-            response = table.scan()
-            result = response.get("Items", [])
+    if db_id:
+        response = table.get_item(Key={'db_id': db_id})
+        item = response.get('Item')
 
-        return {
-            "statusCode": 200,
-            "body": json.dumps(result, default=decimal_default)
-        }
+        if not item:
+            return {
+                'statusCode': 404,
+                'body': json.dumps({'message': 'Item not found'})
+            }
+        result = item
+    else:
+        response = table.scan()
+        result = response.get('Items', [])
 
-    except Exception as e:
-        return {
-            "statusCode": 500,
-            "body": json.dumps({"error": str(e)})
-        }
+    return {
+        'statusCode': 200,
+        'body': json.dumps(result, default=decimal_default)
+    }
 ```
 
 > 📷 **Screenshot placeholder: Get function code deployed**
@@ -252,10 +243,10 @@ def lambda_handler(event, context):
 
 ## Step 5: Create the Delete Lambda Function
 
-Create a third function in the same way:
+Create a third function:
 
-- **Function name:** `DeleteDataFunction`
-- **Runtime:** Python 3.12
+- **Function name:** `delete-data-db`
+- **Runtime:** Python (latest available version)
 - **Execution role:** `LambdaDynamoDBRole`
 
 Paste this code and click **Deploy**:
@@ -265,49 +256,37 @@ import json
 import boto3
 from botocore.exceptions import ClientError
 
-dynamodb = boto3.resource("dynamodb")
-table = dynamodb.Table("UserData")  # change if your table name is different
+dynamodb = boto3.resource('dynamodb')
+table = dynamodb.Table('db-demo')
 
 
 def lambda_handler(event, context):
+    db_id = event.get("db_id")
+
+    if not db_id:
+        return {
+            'statusCode': 400,
+            'body': json.dumps({'message': 'db_id is required'})
+        }
+
     try:
-        # Works with both a direct test event and API Gateway (body as string)
-        data = json.loads(event["body"]) if "body" in event else event
-        user_id = data.get("userId")
-
-        if not user_id:
-            return {
-                "statusCode": 400,
-                "body": json.dumps({"message": "userId is required"})
-            }
-
         # The condition makes DynamoDB report an error if the item doesn't exist
         table.delete_item(
-            Key={"userId": user_id},
-            ConditionExpression="attribute_exists(userId)"
+            Key={'db_id': db_id},
+            ConditionExpression='attribute_exists(db_id)'
         )
-
-        return {
-            "statusCode": 200,
-            "body": json.dumps({"message": f"Item with userId {user_id} deleted successfully"})
-        }
-
     except ClientError as e:
-        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+        if e.response['Error']['Code'] == 'ConditionalCheckFailedException':
             return {
-                "statusCode": 404,
-                "body": json.dumps({"message": "Item not found"})
+                'statusCode': 404,
+                'body': json.dumps({'message': 'Item not found'})
             }
-        return {
-            "statusCode": 500,
-            "body": json.dumps({"error": str(e)})
-        }
+        raise
 
-    except Exception as e:
-        return {
-            "statusCode": 500,
-            "body": json.dumps({"error": str(e)})
-        }
+    return {
+        'statusCode': 200,
+        'body': json.dumps(f'Item with db_id {db_id} deleted successfully')
+    }
 ```
 
 > 📷 **Screenshot placeholder: Delete function code deployed**
@@ -322,61 +301,53 @@ def lambda_handler(event, context):
 
 ## Step 6: Test the Functions
 
-### Test `InsertDataFunction`
+For each function, open it → **Test** tab → **Create new test event**, paste the JSON below, save, and click **Test**.
 
-1. Open `InsertDataFunction` → **Test** tab.
-2. **Create new test event**, name it `insertTest`, and use:
+### Test `insert-data-db`
+
+Test event name: `insertTest`
 
 ```json
 {
-  "userId": "101",
+  "db_id": "1",
   "name": "Rahul Sharma",
-  "email": "rahul@example.com",
-  "age": 25
+  "email": "rahul@example.com"
 }
 ```
 
-3. Click **Test**. You should see `statusCode: 200` and *"Data inserted successfully"*.
+Expected result: `statusCode: 200` and *"Data inserted successfully"*.
 
 > 📷 **Screenshot placeholder: Insert test result (success)**
 >
 > `![Insert Test Result](screenshots/09-insert-test-result.png)`
 
-### Test `GetDataFunction`
+### Test `get-data-db`
 
-1. Open `GetDataFunction` → **Test** tab.
-2. Create a test event named `getOneTest`:
+Test event name: `getOneTest`
 
 ```json
 {
-  "userId": "101"
+  "db_id": "1"
 }
 ```
 
-3. Click **Test**. You should get back the item you just inserted.
-4. To fetch **all** records, create another test event named `getAllTest` with an empty body:
-
-```json
-{}
-```
+Expected result: the item you just inserted. To fetch **all** records, create another test event named `getAllTest` with an empty body: `{}`
 
 > 📷 **Screenshot placeholder: Get test result**
 >
 > `![Get Test Result](screenshots/10-get-test-result.png)`
 
-### Test `DeleteDataFunction`
+### Test `delete-data-db`
 
-1. Open `DeleteDataFunction` → **Test** tab.
-2. Create a test event named `deleteTest`:
+Test event name: `deleteTest`
 
 ```json
 {
-  "userId": "101"
+  "db_id": "1"
 }
 ```
 
-3. Click **Test**. You should see `statusCode: 200` and *"deleted successfully"*.
-4. Run it a second time: you should now get `statusCode: 404` and *"Item not found"*, which confirms the item is gone.
+Expected result: `statusCode: 200` and *"deleted successfully"*. Run it a second time and you should get `statusCode: 404` and *"Item not found"*, which confirms the item is gone.
 
 > 📷 **Screenshot placeholder: Delete test result**
 >
@@ -386,7 +357,7 @@ def lambda_handler(event, context):
 
 ## Step 7: Verify Data in DynamoDB
 
-1. Go to **DynamoDB → Tables → `UserData`**.
+1. Go to **DynamoDB → Tables → `db-demo`**.
 2. Click **Explore table items**.
 3. After inserting, your record(s) should be listed. After running the delete function, the deleted record should no longer appear.
 
@@ -400,77 +371,17 @@ def lambda_handler(event, context):
 
 ---
 
-## Optional: AWS CLI Commands
-
-The whole project can be done from the console, but these commands are handy for testing. Make sure you've run `aws configure` first.
-
-**Create the table:**
-
-```bash
-aws dynamodb create-table \
-  --table-name UserData \
-  --attribute-definitions AttributeName=userId,AttributeType=S \
-  --key-schema AttributeName=userId,KeyType=HASH \
-  --billing-mode PAY_PER_REQUEST \
-  --region ap-south-1
-```
-
-**Invoke the insert function:**
-
-```bash
-aws lambda invoke \
-  --function-name InsertDataFunction \
-  --cli-binary-format raw-in-base64-out \
-  --payload '{"userId":"102","name":"Priya","email":"priya@example.com","age":28}' \
-  --region ap-south-1 \
-  response.json
-
-cat response.json
-```
-
-**Invoke the get function:**
-
-```bash
-aws lambda invoke \
-  --function-name GetDataFunction \
-  --cli-binary-format raw-in-base64-out \
-  --payload '{"userId":"102"}' \
-  --region ap-south-1 \
-  response.json
-
-cat response.json
-```
-
-**Invoke the delete function:**
-
-```bash
-aws lambda invoke \
-  --function-name DeleteDataFunction \
-  --cli-binary-format raw-in-base64-out \
-  --payload '{"userId":"102"}' \
-  --region ap-south-1 \
-  response.json
-
-cat response.json
-```
-
-**Scan the table directly:**
-
-```bash
-aws dynamodb scan --table-name UserData --region ap-south-1
-```
-
----
-
 ## Troubleshooting
 
 | Problem | Likely cause / fix |
 |---|---|
+| `ParamValidationError: Unknown parameter "key"` | boto3 parameter names are case-sensitive. Use `Key=`, not `key=`. |
+| `KeyError: 'db_id'` (or `name` / `email`) | The test event is missing a field the insert code reads. Include `db_id`, `name` and `email`. |
 | `AccessDeniedException` | The Lambda role is missing DynamoDB permissions (including `DeleteItem` for the delete function). Re-check Step 2. |
-| `ResourceNotFoundException` | Table name or region doesn't match. Confirm the name in the code is `UserData` and the Lambda and table are in the same region. |
-| `Missing the key userId` / validation error | The item must include the partition key `userId` exactly as spelled (case-sensitive) and as a **string**. |
-| Delete returns `404 Item not found` | No item exists with that `userId`. It may already have been deleted. |
-| `Object of type Decimal is not JSON serializable` | Use the `decimal_default` helper shown in `GetDataFunction`. |
+| `ResourceNotFoundException` | Table name or region doesn't match. Confirm the name in the code is `db-demo` and the Lambda and table are in the same region. |
+| Key type validation error | `db_id` must match the key type of the table. If the key is a String, pass `"1"`, not `1`. |
+| Get or delete returns `404 Item not found` | No item exists with that `db_id`. Insert one first, or it may already have been deleted. |
+| `Object of type Decimal is not JSON serializable` | Use the `decimal_default` helper shown in `get-data-db`. |
 | Changes not taking effect | Click **Deploy** after editing code in the Lambda console. |
 | No logs | Check **CloudWatch → Log groups → `/aws/lambda/<function-name>`**. |
 
@@ -480,8 +391,8 @@ aws dynamodb scan --table-name UserData --region ap-south-1
 
 To avoid unexpected charges, delete the resources when you're done:
 
-1. **Lambda:** delete `InsertDataFunction`, `GetDataFunction`, and `DeleteDataFunction`.
-2. **DynamoDB:** delete the `UserData` table.
+1. **Lambda:** delete `insert-data-db`, `get-data-db`, and `delete-data-db`.
+2. **DynamoDB:** delete the `db-demo` table.
 3. **IAM:** delete the `LambdaDynamoDBRole` role.
 4. **CloudWatch:** delete the related log groups (optional).
 

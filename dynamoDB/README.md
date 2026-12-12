@@ -56,8 +56,6 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
  Test Event  ──►  get-data-db    (Lambda)  ◄──► ├─ DynamoDB Table (db-demo)
  Test Event  ──►  delete-data-db (Lambda)  ──►  ┘
 ```
-
-> 📷 **Screenshot placeholder: Architecture diagram (optional)**
 >
 > ![Architecture](docs/images/db-lambda-archi.png)
 
@@ -113,9 +111,6 @@ Lambda needs permission to read, write, and delete items in DynamoDB. By default
 4. **Role name:** `LambdaDynamoDBRole` → **Create role**.
 5. Attach the role to each function under **Configuration → Permissions → Edit → Use an existing role**.
 
-> 📷 **Screenshot placeholder: IAM role with attached policies**
->
-> `![IAM Role](screenshots/03-iam-role.png)`
 
 > **Note:** Some AWS accounts (for example training or sandbox accounts) already provide a broad role such as `PowerUserRole` (policy `PowerUserAccess`), which also allows DynamoDB access. That is why a function can work without adding permissions yourself. A dedicated role with only the permissions needed is the better practice.
 
@@ -174,12 +169,11 @@ def lambda_handler(event, context):
 
 The values come from the test event, so you can insert different records without editing the code.
 
-> 📷 **Screenshot placeholder: Create function page**
+
 >
 > ![Create Insert Function](docs/images/lam1-created.jpeg)
 
-> 📷 **Screenshot placeholder: Insert function code deployed**
->
+
 > ![Insert Function Code](docs/images/lamb1-code.jpeg)
 
 ---
@@ -234,7 +228,7 @@ def lambda_handler(event, context):
     }
 ```
 
-> 📷 **Screenshot placeholder: Get function code deployed**
+
 >
 > ![Get Function Code](docs/images/get-lem-code.jpeg)
 
@@ -336,7 +330,7 @@ Test event name: `deleteTest`
 2. Click **Explore table items**.
 3. After inserting, your record(s) should be listed. After running the delete function, the deleted record should no longer appear.
 
-> 📷 **Screenshot placeholder: Items in DynamoDB table (after insert)**
+
 >
 > ![DynamoDB Items](docs/images/inserted-data.jpeg)
 

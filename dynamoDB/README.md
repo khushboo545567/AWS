@@ -11,23 +11,26 @@ A hands-on **serverless cloud project** built entirely in the AWS Management Con
 ## What are DynamoDB and Lambda?
 
 ### Amazon DynamoDB
+
 **Amazon DynamoDB** is a fully managed **NoSQL database** service from AWS. Instead of tables with fixed columns like a traditional SQL database, it stores data as **items** (like rows) made of flexible **attributes**, and every item is identified by a **primary key** (here, `db_id`). It is fast (single-digit millisecond responses), scales automatically, and you don't have to install, patch, or manage any database servers.
 
 ### AWS Lambda
-**AWS Lambda** is a **serverless compute** service. You upload a small piece of code (a *function*), and AWS runs it only when it is triggered, for example by a test event, an API call, or a file upload. You pay only for the time your code runs, and there are no servers to provision or maintain.
+
+**AWS Lambda** is a **serverless compute** service. You upload a small piece of code (a _function_), and AWS runs it only when it is triggered, for example by a test event, an API call, or a file upload. You pay only for the time your code runs, and there are no servers to provision or maintain.
 
 ### How they work together
+
 Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the data. Each function uses the `boto3` library (the AWS SDK for Python) to talk to the table, and an **IAM role** gives the functions permission to do so.
 
 ---
 
 ## Project Overview
 
-| Function | Purpose | DynamoDB operation |
-|---|---|---|
-| `insert-data-db` | Adds a new record to the table | `put_item` |
-| `get-data-db` | Retrieves one record by ID, or all records | `get_item` / `scan` |
-| `delete-data-db` | Deletes a record by ID | `delete_item` |
+| Function         | Purpose                                    | DynamoDB operation  |
+| ---------------- | ------------------------------------------ | ------------------- |
+| `insert-data-db` | Adds a new record to the table             | `put_item`          |
+| `get-data-db`    | Retrieves one record by ID, or all records | `get_item` / `scan` |
+| `delete-data-db` | Deletes a record by ID                     | `delete_item`       |
 
 ## Table of Contents
 
@@ -56,7 +59,7 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 
 > 📷 **Screenshot placeholder: Architecture diagram (optional)**
 >
-> `![Architecture](screenshots/00-architecture.png)`
+> ![Architecture](docs/images/db-lambda-archi.png)
 
 ---
 
@@ -68,15 +71,15 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 
 **Names used in this project** (you can change them, just keep them consistent):
 
-| Resource | Name |
-|---|---|
-| DynamoDB table | `db-demo` |
-| Partition key | `db_id` (String) |
-| Insert function | `insert-data-db` |
-| Get function | `get-data-db` |
-| Delete function | `delete-data-db` |
-| IAM role | `LambdaDynamoDBRole` |
-| Region | Choose one (e.g. `ap-southeast-2`) and use it everywhere |
+| Resource        | Name                                                     |
+| --------------- | -------------------------------------------------------- |
+| DynamoDB table  | `db-demo`                                                |
+| Partition key   | `db_id` (String)                                         |
+| Insert function | `insert-data-db`                                         |
+| Get function    | `get-data-db`                                            |
+| Delete function | `delete-data-db`                                         |
+| IAM role        | `LambdaDynamoDBRole`                                     |
+| Region          | Choose one (e.g. `ap-southeast-2`) and use it everywhere |
 
 ---
 
@@ -92,13 +95,9 @@ Lambda functions hold the logic (insert, read, delete), and DynamoDB stores the 
 5. Under **Table settings**, keep **Default settings** (On-demand capacity is a good, cheap choice for learning).
 6. Click **Create table** and wait until the status becomes **Active**.
 
-> 📷 **Screenshot placeholder: Create table form**
->
-> `![Create DynamoDB Table](screenshots/01-create-table.png)`
-
 > 📷 **Screenshot placeholder: Table showing Active status**
 >
-> `![Table Active](screenshots/02-table-active.png)`
+> ![Table Active](docs/images/db-creation.jpeg)
 
 ---
 
@@ -109,8 +108,8 @@ Lambda needs permission to read, write, and delete items in DynamoDB. By default
 1. Open the **IAM** service → **Roles → Create role**.
 2. **Trusted entity type:** AWS service → **Use case:** Lambda → **Next**.
 3. Attach these policies:
-   - `AmazonDynamoDBFullAccess` *(fine for learning; use a least-privilege policy in production)*
-   - `AWSLambdaBasicExecutionRole` *(lets Lambda write logs to CloudWatch)*
+   - `AmazonDynamoDBFullAccess` _(fine for learning; use a least-privilege policy in production)_
+   - `AWSLambdaBasicExecutionRole` _(lets Lambda write logs to CloudWatch)_
 4. **Role name:** `LambdaDynamoDBRole` → **Create role**.
 5. Attach the role to each function under **Configuration → Permissions → Edit → Use an existing role**.
 
@@ -177,11 +176,11 @@ The values come from the test event, so you can insert different records without
 
 > 📷 **Screenshot placeholder: Create function page**
 >
-> `![Create Insert Function](screenshots/04-create-insert-function.png)`
+> ![Create Insert Function](docs/images/lam1-created.jpeg)
 
 > 📷 **Screenshot placeholder: Insert function code deployed**
 >
-> `![Insert Function Code](screenshots/05-insert-function-code.png)`
+> ![Insert Function Code](docs/images/lamb1-code.jpeg)
 
 ---
 
@@ -237,7 +236,7 @@ def lambda_handler(event, context):
 
 > 📷 **Screenshot placeholder: Get function code deployed**
 >
-> `![Get Function Code](screenshots/06-get-function-code.png)`
+> ![Get Function Code](docs/images/get-lem-code.jpeg)
 
 ---
 
@@ -289,14 +288,6 @@ def lambda_handler(event, context):
     }
 ```
 
-> 📷 **Screenshot placeholder: Delete function code deployed**
->
-> `![Delete Function Code](screenshots/07-delete-function-code.png)`
-
-> 📷 **Screenshot placeholder: All three functions listed in the Lambda console**
->
-> `![Lambda Functions List](screenshots/08-lambda-functions-list.png)`
-
 ---
 
 ## Step 6: Test the Functions
@@ -315,11 +306,7 @@ Test event name: `insertTest`
 }
 ```
 
-Expected result: `statusCode: 200` and *"Data inserted successfully"*.
-
-> 📷 **Screenshot placeholder: Insert test result (success)**
->
-> `![Insert Test Result](screenshots/09-insert-test-result.png)`
+Expected result: `statusCode: 200` and _"Data inserted successfully"_.
 
 ### Test `get-data-db`
 
@@ -331,12 +318,6 @@ Test event name: `getOneTest`
 }
 ```
 
-Expected result: the item you just inserted. To fetch **all** records, create another test event named `getAllTest` with an empty body: `{}`
-
-> 📷 **Screenshot placeholder: Get test result**
->
-> `![Get Test Result](screenshots/10-get-test-result.png)`
-
 ### Test `delete-data-db`
 
 Test event name: `deleteTest`
@@ -346,12 +327,6 @@ Test event name: `deleteTest`
   "db_id": "1"
 }
 ```
-
-Expected result: `statusCode: 200` and *"deleted successfully"*. Run it a second time and you should get `statusCode: 404` and *"Item not found"*, which confirms the item is gone.
-
-> 📷 **Screenshot placeholder: Delete test result**
->
-> `![Delete Test Result](screenshots/11-delete-test-result.png)`
 
 ---
 
@@ -363,27 +338,23 @@ Expected result: `statusCode: 200` and *"deleted successfully"*. Run it a second
 
 > 📷 **Screenshot placeholder: Items in DynamoDB table (after insert)**
 >
-> `![DynamoDB Items](screenshots/12-dynamodb-items.png)`
-
-> 📷 **Screenshot placeholder: Items in DynamoDB table (after delete)**
->
-> `![DynamoDB Items After Delete](screenshots/13-dynamodb-after-delete.png)`
+> ![DynamoDB Items](docs/images/inserted-data.jpeg)
 
 ---
 
 ## Troubleshooting
 
-| Problem | Likely cause / fix |
-|---|---|
-| `ParamValidationError: Unknown parameter "key"` | boto3 parameter names are case-sensitive. Use `Key=`, not `key=`. |
-| `KeyError: 'db_id'` (or `name` / `email`) | The test event is missing a field the insert code reads. Include `db_id`, `name` and `email`. |
-| `AccessDeniedException` | The Lambda role is missing DynamoDB permissions (including `DeleteItem` for the delete function). Re-check Step 2. |
-| `ResourceNotFoundException` | Table name or region doesn't match. Confirm the name in the code is `db-demo` and the Lambda and table are in the same region. |
-| Key type validation error | `db_id` must match the key type of the table. If the key is a String, pass `"1"`, not `1`. |
-| Get or delete returns `404 Item not found` | No item exists with that `db_id`. Insert one first, or it may already have been deleted. |
-| `Object of type Decimal is not JSON serializable` | Use the `decimal_default` helper shown in `get-data-db`. |
-| Changes not taking effect | Click **Deploy** after editing code in the Lambda console. |
-| No logs | Check **CloudWatch → Log groups → `/aws/lambda/<function-name>`**. |
+| Problem                                           | Likely cause / fix                                                                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `ParamValidationError: Unknown parameter "key"`   | boto3 parameter names are case-sensitive. Use `Key=`, not `key=`.                                                              |
+| `KeyError: 'db_id'` (or `name` / `email`)         | The test event is missing a field the insert code reads. Include `db_id`, `name` and `email`.                                  |
+| `AccessDeniedException`                           | The Lambda role is missing DynamoDB permissions (including `DeleteItem` for the delete function). Re-check Step 2.             |
+| `ResourceNotFoundException`                       | Table name or region doesn't match. Confirm the name in the code is `db-demo` and the Lambda and table are in the same region. |
+| Key type validation error                         | `db_id` must match the key type of the table. If the key is a String, pass `"1"`, not `1`.                                     |
+| Get or delete returns `404 Item not found`        | No item exists with that `db_id`. Insert one first, or it may already have been deleted.                                       |
+| `Object of type Decimal is not JSON serializable` | Use the `decimal_default` helper shown in `get-data-db`.                                                                       |
+| Changes not taking effect                         | Click **Deploy** after editing code in the Lambda console.                                                                     |
+| No logs                                           | Check **CloudWatch → Log groups → `/aws/lambda/<function-name>`**.                                                             |
 
 ---
 

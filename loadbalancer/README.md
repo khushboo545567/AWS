@@ -17,10 +17,12 @@ A hands-on project where I deployed two Apache web servers on Amazon EC2 and dis
 7. [Step 4: Create the Application Load Balancer](#step-4-create-the-application-load-balancer)
 8. [Step 5: Allow Port 80 in the ALB Security Group](#step-5-allow-port-80-in-the-alb-security-group)
 9. [Step 6: Test the Load Balancer](#step-6-test-the-load-balancer)
-10. [Troubleshooting](#troubleshooting)
-11. [Cleanup](#cleanup)
-12. [Key Learnings](#key-learnings)
-13. [Next Step: Auto Scaling Group (ASG)](#next-step-auto-scaling-group-asg)
+10. [Step 7: Create an AMI](#step-7-create-an-ami-from-a-running-server)
+11. [Step 8: Create a Launch Template](#step-8-create-a-launch-template)
+12. [Step 9: Create the Auto Scaling Group](#step-9-create-the-auto-scaling-group-asg)
+13. [Troubleshooting](#troubleshooting)
+14. [Cleanup](#cleanup)
+15. [Key Learnings](#key-learnings)
 
 ---
 
@@ -203,6 +205,72 @@ http://server-lb-215747665.ap-southeast-2.elb.amazonaws.com
 
 ---
 
+## Step 7: Create an AMI from a Running Server
+
+To let an Auto Scaling Group launch identical servers, I first saved one of my configured servers as an **Amazon Machine Image (AMI)**.
+
+1. Go to **EC2 → Instances** and select one of the running servers.
+2. Click **Actions → Image and templates → Create image**.
+3. **Image name:** `myserver1-image`, then click **Create image**.
+4. Go to **EC2 → Images → AMIs** and wait until the status is **Available**.
+
+![AMI available](screenshots/10-ami.png)
+
+---
+
+## Step 8: Create a Launch Template
+
+A **launch template** stores the settings the ASG uses every time it launches a new instance.
+
+1. Go to **EC2 → Launch Templates → Create launch template**.
+2. Configure:
+   - **Name:** `server1-asg-template`
+   - **AMI:** My AMIs → `myserver1-image`
+   - **Instance type:** `t3.micro`
+   - **Security group:** the one that allows **HTTP (80)**
+   - **User data:** the same hostname script from Step 1
+3. Click **Create launch template**.
+
+![Launch template](screenshots/11-launch-template.png)
+
+---
+
+## Step 9: Create the Auto Scaling Group (ASG)
+
+An **Auto Scaling Group** keeps the right number of servers running and replaces any that fail.
+
+**What an ASG does**
+
+- Keeps a minimum number of healthy instances running at all times
+- Launches new instances when traffic increases (scale out) and removes them when it drops (scale in)
+- Replaces unhealthy instances automatically
+- Registers new instances with the load balancer's target group without manual work
+
+**Steps**
+
+1. Go to **EC2 → Auto Scaling Groups → Create Auto Scaling group**.
+2. **Choose launch template:** name the group `web-asg` and select `server1-asg-template`.
+3. **Network:** select your VPC and at least **2 subnets in different Availability Zones**.
+4. **Load balancing:** choose **Attach to an existing load balancer → target groups** and select `server-lb-tg`. Turn on **Elastic Load Balancing health checks**.
+5. **Group size and scaling:**
+   - Desired capacity: **2**
+   - Minimum: **2**
+   - Maximum: **4**
+   - Scaling policy: **Target tracking**, Average CPU utilization, target **50%**
+6. Click **Create Auto Scaling group**.
+
+![ASG created](screenshots/12-asg.png)
+![ASG instances healthy in target group](screenshots/13-asg-targets-healthy.png)
+
+**Testing the ASG**
+
+1. Open the Auto Scaling group's **Activity** tab and confirm 2 new instances launched.
+2. In **Target Groups → server-lb-tg**, confirm the new instances are **Healthy**.
+3. Open the ALB DNS name and refresh. The hostnames of the ASG-launched servers appear.
+4. Terminate one ASG instance. The ASG automatically launches a replacement and the ALB keeps serving traffic.
+
+---
+
 ## Troubleshooting
 
 | Problem | Cause | Fix |
@@ -218,10 +286,13 @@ http://server-lb-215747665.ap-southeast-2.elb.amazonaws.com
 
 To avoid unwanted charges, delete the resources when finished:
 
-1. Delete the **Load Balancer** (`server-lb`)
-2. Delete the **Target Group** (`server-lb-tg`)
-3. **Terminate** both EC2 instances
-4. Delete the unused security groups
+1. Delete the **Auto Scaling Group** (`web-asg`). This terminates the instances it launched.
+2. Delete the **Load Balancer** (`server-lb`)
+3. Delete the **Target Group** (`server-lb-tg`)
+4. **Terminate** any remaining EC2 instances
+5. Delete the **Launch Template** (`server1-asg-template`)
+6. **Deregister the AMI** (`myserver1-image`) and delete its associated **snapshot**
+7. Delete the unused security groups
 
 ---
 
@@ -232,31 +303,9 @@ To avoid unwanted charges, delete the resources when finished:
 - The **ALB security group** and the **instance security group** are separate; both must allow the right traffic.
 - Target group health checks make sure only healthy servers receive traffic.
 - A timeout on the ALB DNS name usually points to a security group problem.
-
----
-
-## Next Step: Auto Scaling Group (ASG)
-
-> Status: **Planned**
-
-Right now the 2 EC2 instances are created and registered manually. The next step is to add an **Auto Scaling Group** so AWS manages the servers automatically.
-
-**What an ASG does**
-
-- Keeps a minimum number of healthy instances running at all times
-- Launches new instances when traffic increases (scale out) and removes them when it drops (scale in)
-- Replaces unhealthy instances automatically
-- Registers new instances with the load balancer's target group without manual work
-
-**Plan**
-
-1. Create a **Launch Template** with the same settings as the current servers (Amazon Linux 2023, `t3.micro`, the same user data script, and the instance security group).
-2. Create an **Auto Scaling Group** using that launch template.
-3. Select at least 2 subnets in different Availability Zones.
-4. Attach the ASG to the existing load balancer target group `server-lb-tg`.
-5. Set capacity: **Desired = 2, Min = 2, Max = 4** (example values).
-6. Add a **target tracking scaling policy** (e.g. keep average CPU at 50%).
-7. Test by terminating one instance and watching the ASG launch a replacement, then confirm the ALB keeps serving traffic.
+- An **AMI** captures a configured server so identical copies can be launched.
+- A **launch template** defines how the ASG builds each new instance.
+- An **Auto Scaling Group** adds, removes, and replaces servers automatically, and registers them with the load balancer.
 
 ---
 
@@ -264,5 +313,6 @@ Right now the 2 EC2 instances are created and registered manually. The next step
 
 - AWS EC2
 - AWS Elastic Load Balancing (ALB)
+- AWS EC2 Auto Scaling (ASG), AMI, and Launch Templates
 - Amazon Linux 2023
 - Apache HTTP Server (httpd)

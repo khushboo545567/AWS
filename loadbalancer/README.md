@@ -63,7 +63,7 @@ In this project I used the **Application Load Balancer (ALB)**.
 
 ## 3. Architecture
 
-![architecture](loadbalancer/docs/images/architecture.png)
+![architecture](docs/images/architecture.png)
 
 ---
 

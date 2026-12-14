@@ -108,11 +108,11 @@ Each server should display a welcome message with a **different hostname**.
 
 <br>
 
-![Server 1 page](loadbalancer/docs/images/img1page.jpeg)
+![Server 1 page](docs/images/img1page.jpeg)
 
 <br>
 
-![Server 2 page](loadbalancer/docs/images/page2.jpeg)
+![Server 2 page](docs/images/page2.jpeg)
 
 ---
 
@@ -143,7 +143,7 @@ Each server should display a welcome message with a **different hostname**.
 
 <br>
 
-![Create ALB](loadbalancer/docs/images/create-lb.jpeg)
+![Create ALB](docs/images/create-lb.jpeg)
 
 ---
 
@@ -167,7 +167,7 @@ The load balancer needs its own security group that accepts web traffic from the
 
 <br>
 
-![ALB inbound rule](loadbalancer/docs/images/security-group.jpeg)
+![ALB inbound rule](docs/images/security-group.jpeg)
 
 ---
 
@@ -189,7 +189,7 @@ http://server-lb-215747665.ap-southeast-2.elb.amazonaws.com
 
 <br>
 
-![Browser showing load balanced page](loadbalancer/docs/images/lbpage.jpeg)
+![Browser showing load balanced page](docs/images/lbpage.jpeg)
 
 ---
 
@@ -204,7 +204,7 @@ To let an Auto Scaling Group launch identical servers, I first saved one of my c
 
 <br>
 
-![AMI available](loadbalancer/docs/images/ami.jpeg)
+![AMI available](docs/images/ami.jpeg)
 
 ---
 
@@ -223,7 +223,7 @@ A **launch template** stores the settings the ASG uses every time it launches a 
 
 <br>
 
-![Launch template](loadbalancer/docs/images/launch-template.jpeg)
+![Launch template](docs/images/launch-template.jpeg)
 
 ---
 
@@ -253,7 +253,7 @@ An **Auto Scaling Group** keeps the right number of servers running and replaces
 
 <br>
 
-![ASG created](loadbalancer/docs/images/asg-created.jpeg)
+![ASG created](docs/images/asg-created.jpeg)
 
 **Testing the ASG**
 

@@ -39,23 +39,23 @@ A hands-on project where I deployed two Apache web servers on Amazon EC2 and dis
 
 **Core concepts**
 
-| Term | Meaning |
-|---|---|
-| **Listener** | Checks for incoming connections on a given port and protocol (e.g. HTTP:80) |
-| **Target group** | A group of targets (EC2 instances, IPs, Lambda) that receive the traffic |
-| **Health check** | Periodic check to confirm a target is working |
-| **Rule** | Defines how the listener routes requests to target groups |
+| Term             | Meaning                                                                     |
+| ---------------- | --------------------------------------------------------------------------- |
+| **Listener**     | Checks for incoming connections on a given port and protocol (e.g. HTTP:80) |
+| **Target group** | A group of targets (EC2 instances, IPs, Lambda) that receive the traffic    |
+| **Health check** | Periodic check to confirm a target is working                               |
+| **Rule**         | Defines how the listener routes requests to target groups                   |
 
 ---
 
 ## 2. Types of Load Balancers
 
-| Type | OSI Layer | Best for |
-|---|---|---|
-| **Application Load Balancer (ALB)** | Layer 7 (HTTP/HTTPS) | Web apps, APIs, microservices; path-based and host-based routing |
-| **Network Load Balancer (NLB)** | Layer 4 (TCP/UDP/TLS) | Ultra-low latency, millions of requests/sec, static IPs |
-| **Gateway Load Balancer (GWLB)** | Layer 3 | Third-party virtual appliances (firewalls, intrusion detection) |
-| **Classic Load Balancer (CLB)** | Layer 4 and 7 | Legacy option; not recommended for new projects |
+| Type                                | OSI Layer             | Best for                                                         |
+| ----------------------------------- | --------------------- | ---------------------------------------------------------------- |
+| **Application Load Balancer (ALB)** | Layer 7 (HTTP/HTTPS)  | Web apps, APIs, microservices; path-based and host-based routing |
+| **Network Load Balancer (NLB)**     | Layer 4 (TCP/UDP/TLS) | Ultra-low latency, millions of requests/sec, static IPs          |
+| **Gateway Load Balancer (GWLB)**    | Layer 3               | Third-party virtual appliances (firewalls, intrusion detection)  |
+| **Classic Load Balancer (CLB)**     | Layer 4 and 7         | Legacy option; not recommended for new projects                  |
 
 In this project I used the **Application Load Balancer (ALB)**.
 
@@ -63,26 +63,7 @@ In this project I used the **Application Load Balancer (ALB)**.
 
 ## 3. Architecture
 
-```
-                    Internet
-                       |
-                       v
-        +-------------------------------+
-        |  Application Load Balancer    |
-        |  (server-lb)  Listener HTTP:80|
-        +-------------------------------+
-                       |
-                       v
-        +-------------------------------+
-        |  Target Group (server-lb-tg)  |
-        +-------------------------------+
-                |              |
-                v              v
-        +-------------+  +-------------+
-        |  EC2 No. 1  |  |  EC2 No. 2  |
-        |  Apache :80 |  |  Apache :80 |
-        +-------------+  +-------------+
-```
+![architecture](loadbalancer/docs/images/architecture.png)
 
 ---
 
@@ -115,11 +96,6 @@ echo "<html><h1>Welcome to Apache Web Server on Amazon Linux - $(hostname)!</h1>
 
 > User data runs as root at first boot, so `sudo` is not needed.
 
-**Screenshots**
-
-![User data script](screenshots/01-user-data.png)
-![Security group with HTTP allowed](screenshots/02-instance-security-group.png)
-
 ---
 
 ## Step 2: Verify the Web Servers
@@ -130,8 +106,13 @@ echo "<html><h1>Welcome to Apache Web Server on Amazon Linux - $(hostname)!</h1>
 
 Each server should display a welcome message with a **different hostname**.
 
-![Server 1 page](screenshots/03-server1.png)
-![Server 2 page](screenshots/04-server2.png)
+<br>
+
+![Server 1 page](loadbalancer/docs/images/img1page.jpeg)
+
+<br>
+
+![Server 2 page](loadbalancer/docs/images/page2.jpeg)
 
 ---
 
@@ -145,8 +126,6 @@ Each server should display a welcome message with a **different hostname**.
    - **Health check path:** `/`
 3. Select both instances and click **Include as pending below**.
 4. Click **Create target group**.
-
-![Target group](screenshots/05-target-group.png)
 
 ---
 
@@ -162,7 +141,9 @@ Each server should display a welcome message with a **different hostname**.
    - **Listener:** HTTP : 80 → forward to `server-lb-tg`
 3. Click **Create load balancer** and wait until the state is **Active**.
 
-![Create ALB](screenshots/06-create-alb.png)
+<br>
+
+![Create ALB](loadbalancer/docs/images/create-lb.jpeg)
 
 ---
 
@@ -172,9 +153,9 @@ The load balancer needs its own security group that accepts web traffic from the
 
 **Inbound rule**
 
-| Type | Protocol | Port | Source |
-|---|---|---|---|
-| HTTP | TCP | 80 | 0.0.0.0/0 (Anywhere-IPv4) |
+| Type | Protocol | Port | Source                    |
+| ---- | -------- | ---- | ------------------------- |
+| HTTP | TCP      | 80   | 0.0.0.0/0 (Anywhere-IPv4) |
 
 **How to add it**
 
@@ -184,7 +165,9 @@ The load balancer needs its own security group that accepts web traffic from the
 4. Set **Type = HTTP**, **Port = 80**, **Source = Anywhere-IPv4**.
 5. Click **Save rules**.
 
-![ALB inbound rule](screenshots/07-alb-inbound-rule.png)
+<br>
+
+![ALB inbound rule](loadbalancer/docs/images/security-group.jpeg)
 
 ---
 
@@ -200,8 +183,13 @@ http://server-lb-215747665.ap-southeast-2.elb.amazonaws.com
 
 3. Check **Load balancers → server-lb → Resource map**. Both targets should show **Healthy**.
 
-![Resource map showing healthy targets](screenshots/08-resource-map.png)
-![Browser showing load balanced page](screenshots/09-alb-output.png)
+<br>
+
+![Resource map showing healthy targets](loadbalancer/docs/images/healty-ins-fromloadb.jpeg)
+
+<br>
+
+![Browser showing load balanced page](loadbalancer/docs/images/lbpage.jpeg)
 
 ---
 
@@ -214,7 +202,9 @@ To let an Auto Scaling Group launch identical servers, I first saved one of my c
 3. **Image name:** `myserver1-image`, then click **Create image**.
 4. Go to **EC2 → Images → AMIs** and wait until the status is **Available**.
 
-![AMI available](screenshots/10-ami.png)
+<br>
+
+![AMI available](loadbalancer/docs/images/ami.jpeg)
 
 ---
 
@@ -231,7 +221,9 @@ A **launch template** stores the settings the ASG uses every time it launches a 
    - **User data:** the same hostname script from Step 1
 3. Click **Create launch template**.
 
-![Launch template](screenshots/11-launch-template.png)
+<br>
+
+![Launch template](loadbalancer/docs/images/launch-template.jpeg)
 
 ---
 
@@ -259,8 +251,9 @@ An **Auto Scaling Group** keeps the right number of servers running and replaces
    - Scaling policy: **Target tracking**, Average CPU utilization, target **50%**
 6. Click **Create Auto Scaling group**.
 
-![ASG created](screenshots/12-asg.png)
-![ASG instances healthy in target group](screenshots/13-asg-targets-healthy.png)
+<br>
+
+![ASG created](loadbalancer/docs/images/asg-created.jpeg)
 
 **Testing the ASG**
 
@@ -273,12 +266,12 @@ An **Auto Scaling Group** keeps the right number of servers running and replaces
 
 ## Troubleshooting
 
-| Problem | Cause | Fix |
-|---|---|---|
-| ALB DNS name times out | ALB security group has no inbound rule for port 80 | Add an HTTP (80) inbound rule from `0.0.0.0/0` |
-| Page won't load, ALB URL uses `https://` | Only an HTTP:80 listener exists | Use `http://` in the URL |
-| Targets show **Unhealthy** | Instance security group blocks port 80, or Apache isn't running | Allow HTTP in the instance security group; check the user data script ran |
-| ALB unreachable from internet | Scheme is *Internal* | Recreate the ALB as **Internet-facing** |
+| Problem                                  | Cause                                                           | Fix                                                                       |
+| ---------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ALB DNS name times out                   | ALB security group has no inbound rule for port 80              | Add an HTTP (80) inbound rule from `0.0.0.0/0`                            |
+| Page won't load, ALB URL uses `https://` | Only an HTTP:80 listener exists                                 | Use `http://` in the URL                                                  |
+| Targets show **Unhealthy**               | Instance security group blocks port 80, or Apache isn't running | Allow HTTP in the instance security group; check the user data script ran |
+| ALB unreachable from internet            | Scheme is _Internal_                                            | Recreate the ALB as **Internet-facing**                                   |
 
 ---
 

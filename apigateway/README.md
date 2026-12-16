@@ -121,7 +121,7 @@ I also checked the other sections on the screen (Method request settings, URL qu
 
 📸 **Screenshot: api created**
 
-![Deploy API](apigateway/docs/images/apicreated.jpeg)
+![Deploy API](docs/images/apicreated.jpeg)
 
 ### Step 5: Test the method
 
@@ -141,7 +141,7 @@ Next, I clicked **Deploy API**. I selected **New stage** and entered the stage n
 
 📸 **Screenshot: Deploy API dialog (stage creation)**
 
-![Deploy API](apigateway/docs/images/deploy.jpeg)
+![Deploy API](docs/images/deploy.jpeg)
 
 ### Step 7: Get the Invoke URL
 
@@ -177,7 +177,7 @@ https://u35z7qkp44.execute-api.ap-southeast-2.amazonaws.com/dev-practice
 
 📸 **Screenshot: Browser output of the invoke URL**
 
-![Browser output](apigateway/docs/images/url-browser.jpeg)
+![Browser output](docs/images/url-browser.jpeg)
 
 ---
 

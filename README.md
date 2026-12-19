@@ -7,9 +7,9 @@ Welcome! This repository documents my hands-on practice with **Amazon Web Servic
 | Service | What I Practiced | Status |
 |---|---|---|
 | [IAM](./IAM) | Creating users and groups, writing custom policies, assigning permissions, testing access | ✅ Completed |
-| [S3](./S3) | Buckets, access control, bucket policies | 🚧 In progress |
-| [EC2](./EC2) | Launching and managing virtual servers | 📅 Planned |
-| [VPC](./VPC) | Networking basics: subnets, route tables, gateways | 📅 Planned |
+| [S3](./S3) | Buckets, access control, bucket policies | 🚧  Completed |
+| [EC2](./EC2) | Launching and managing virtual servers | 📅  Completed |
+| [VPC](./VPC) | Networking basics: subnets, route tables, gateways | 📅  Completed |
 
 ## Skills Demonstrated
 

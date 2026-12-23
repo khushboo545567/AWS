@@ -28,6 +28,16 @@ CodeTrack is a LeetCode-style contest platform. Contestants sign in with access 
 
 ### EC2 and networking
 
+EC2 instance running
+
+Elastic IP associated with the instance
+
+Security group inbound rules for ports 22, 80 and 443
+
+Security group inbound rules for ports 22, 80 and 443
+
+<br>
+
 ![EC2 instance running](docs/images/ec2.jpeg)
 
 <br>

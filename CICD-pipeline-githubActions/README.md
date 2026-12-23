@@ -22,9 +22,10 @@ CodeTrack is a LeetCode-style contest platform. Contestants sign in with access 
 
 1. **EC2 instance.** I launched an Ubuntu EC2 instance on AWS.
 2. **Elastic IP.** I attached an Elastic IP so the server's address is permanent. A normal public IP changes when the instance restarts, which would break DNS, SSH secrets and certificates.
-3. **Docker.** I containerized the app so it runs identically everywhere and so contestant code runs in an isolated, locked-down container.
-4. **CI/CD with GitHub Actions.** I wrote a workflow that tests every push and deploys it over SSH.
-5. **HTTPS and a clean URL.** I replaced `http://<ip>:3000` with `https://codetrack.duckdns.org`, using a free DuckDNS domain and Caddy as a reverse proxy, which hides both the IP and the port.
+3. **Added security group** I added inbound rules to the EC2 instance to allow traffic on ports 80 (HTTP) and 443 (HTTPS) from anywhere (0.0.0.0/0)
+4. **Docker.** I containerized the app so it runs identically everywhere and so contestant code runs in an isolated, locked-down container.
+5. **CI/CD with GitHub Actions.** I wrote a workflow that tests every push and deploys it over SSH.
+6. **HTTPS and a clean URL.** I replaced `http://<ip>:3000` with `https://codetrack.duckdns.org`, using a free DuckDNS domain and Caddy as a reverse proxy, which hides both the IP and the port.
 
 ### EC2 and networking
 

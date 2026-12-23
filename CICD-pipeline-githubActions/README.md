@@ -173,7 +173,7 @@ Set in **Settings → Secrets and variables → Actions**:
 
 <br>
 
-![GitHub repository secrets](docs/images/github-secrets.png)
+![GitHub repository secrets](docs/images/secrect-key.jpeg)
 
 ### One-time server setup
 

@@ -116,3 +116,117 @@ Workspace: /var/lib/jenkins/workspace/my-first-job
 ...
 Finished: SUCCESS
 ```
+
+## 4. Parameterized Jobs
+
+A **parameterized job** takes input values each time it runs, so one job can handle different cases.
+
+**Why use it?**
+
+- Reuse one job instead of creating copies
+- Choose the environment (`dev`, `test`, `prod`) or Git branch at run time
+- Change behaviour without editing the job configuration
+
+**Common parameter types:**
+
+| Type | Use |
+|------|-----|
+| String | Free text, such as a name or branch |
+| Choice | Pick one value from a list |
+| Boolean | A true/false checkbox |
+| Password | Hidden input, masked in the UI |
+
+### Create a parameterized job
+
+1. Click **New Item**, enter `parameter-job`, select **Freestyle project** and click **OK**.
+2. Check **This project is parameterized**.
+3. Click **Add Parameter** → **String Parameter**:
+   - Name: `USERNAME`
+   - Default value: `Khushboo`
+4. Click **Add Parameter** → **Choice Parameter**:
+   - Name: `ENVIRONMENT`
+   - Choices (one per line): `dev`, `test`, `prod`
+5. Under **Build Steps**, add **Execute shell**:
+
+```bash
+echo "Hello $USERNAME"
+echo "Selected environment: $ENVIRONMENT"
+```
+
+6. Click **Save**, then **Build with Parameters**.
+7. Enter the values, click **Build** and check **Console Output**.
+
+## 5. Shell Scripting in Jenkins
+
+A **shell script** is a file of commands that run in order. In Jenkins, the **Execute shell** build step runs them on the build machine.
+
+**Why use it?** It automates tasks such as installing dependencies, running tests and deploying.
+
+### Example
+
+```bash
+#!/bin/bash
+
+NAME="Jenkins"
+echo "Hello from $NAME"
+
+# Create a folder and a file
+mkdir -p demo
+echo "Build number: $BUILD_NUMBER" > demo/info.txt
+cat demo/info.txt
+
+# Condition
+if [ -f demo/info.txt ]; then
+  echo "File created successfully"
+else
+  echo "File not found"
+  exit 1
+fi
+
+# Loop
+for i in 1 2 3; do
+  echo "Step $i"
+done
+```
+
+> A non-zero exit code, such as `exit 1`, marks the build as **FAILURE**.
+
+## 6. Running a Python Script
+
+### Check that Python is installed on the server
+
+```bash
+python3 --version
+```
+
+If it is missing:
+
+```bash
+sudo apt update
+sudo apt install -y python3
+```
+
+### Create the job
+
+1. Create a **Freestyle project** named `python-job`.
+2. Under **Build Steps**, add **Execute shell**:
+
+```bash
+cat > script.py << 'EOF'
+print("aklkdl;aj")
+EOF
+
+python3 script.py
+```
+
+3. Click **Save** → **Build Now**.
+
+This creates `script.py` in the job workspace and runs it.
+
+### Expected output (shortened)
+
+```text
++ python3 script.py
+aklkdl;aj
+Finished: SUCCESS
+```

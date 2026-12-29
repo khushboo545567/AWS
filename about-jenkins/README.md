@@ -425,3 +425,88 @@ python3 /home/ubuntu/app/script.py
 ```bash
 scp -o StrictHostKeyChecking=accept-new dist/* ubuntu@<remote-ip>:/home/ubuntu/app/
 ```
+
+## 11. Jenkins with Ansible
+
+**Ansible** is an automation tool that configures servers over SSH. It needs no agent on the target server. Jenkins decides **when** to run, and Ansible defines **what** to do on the server.
+
+### Step 1: Install Ansible (on the Jenkins server)
+
+```bash
+sudo apt update
+sudo apt install -y ansible
+ansible --version
+```
+
+The remote server needs Python 3, the SSH key setup from section 10, and a user with passwordless `sudo`.
+
+### Step 2: Create the job
+
+1. Create a **Freestyle project** named `ansible-job`.
+2. Add an **Execute shell** step:
+
+```bash
+# Inventory: the servers Ansible manages
+cat > inventory.ini << 'EOF'
+[web]
+<remote-ip> ansible_user=ubuntu ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'
+EOF
+
+# Playbook: the tasks to run
+cat > playbook.yml << 'EOF'
+---
+- name: Set up web server
+  hosts: web
+  become: true
+  tasks:
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Start and enable Nginx
+      service:
+        name: nginx
+        state: started
+        enabled: true
+EOF
+
+ansible -i inventory.ini web -m ping
+ansible-playbook -i inventory.ini playbook.yml
+```
+
+3. Replace `<remote-ip>`, click **Save** → **Build Now**.
+4. Open `http://<remote-ip>` to see the Nginx page (port `80` must be open).
+
+In real projects, keep `inventory.ini` and `playbook.yml` in the GitHub repo and run only the `ansible-playbook` command.
+
+## 12. User Management
+
+User management controls who can log in and what each person can do.
+
+### Create a user
+
+1. Go to **Manage Jenkins** → **Users** → **Create User**.
+2. Enter the username, password, full name and email.
+3. Click **Create User**.
+
+Under **Manage Jenkins** → **Security**, keep **Allow users to sign up** unchecked.
+
+### Role-based access
+
+1. Install the **Role-based Authorization Strategy** plugin.
+2. Go to **Manage Jenkins** → **Security** → **Authorization**, select **Role-Based Strategy** and save.
+3. Open **Manage Jenkins** → **Manage and Assign Roles** → **Manage Roles**.
+4. Create these roles:
+
+| Role type | Role | Permissions |
+|-----------|------|-------------|
+| Global | `admin` | Overall/Administer |
+| Global | `viewer` | Overall/Read |
+| Item | `developer` (pattern `dev-.*`) | Job/Read, Job/Build, Job/Workspace |
+
+5. Open **Assign Roles**, add the user, and give them `viewer` (global) and `developer` (item).
+6. Log in as that user to verify. They should see only jobs starting with `dev-`.
+
+> Give each user only the permissions they need.

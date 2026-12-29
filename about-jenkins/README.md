@@ -510,3 +510,72 @@ Under **Manage Jenkins** → **Security**, keep **Allow users to sign up** unche
 6. Log in as that user to verify. They should see only jobs starting with `dev-`.
 
 > Give each user only the permissions they need.
+
+
+## 13. Environment Variables
+
+Environment variables are key-value pairs available to a build. They avoid hard-coding values in scripts.
+
+**Syntax:** `$VARIABLE_NAME` or `${VARIABLE_NAME}`
+
+### Built-in variables
+
+| Variable | Value |
+|----------|-------|
+| `JOB_NAME` | Name of the job |
+| `BUILD_NUMBER` | Current build number |
+| `BUILD_URL` | Link to the build |
+| `WORKSPACE` | Path of the job workspace |
+| `JENKINS_URL` | Jenkins server URL |
+| `NODE_NAME` | Machine running the build |
+| `GIT_BRANCH` | Branch being built (Git jobs) |
+| `GIT_COMMIT` | Commit hash being built (Git jobs) |
+
+```bash
+echo "Job: $JOB_NAME"
+echo "Build: $BUILD_NUMBER"
+echo "Workspace: $WORKSPACE"
+```
+
+To see all variables:
+
+```bash
+printenv | sort
+```
+
+### Global variables (all jobs)
+
+1. Go to **Manage Jenkins** → **System** → **Global properties**.
+2. Check **Environment variables** and click **Add**.
+3. Set **Name** to `APP_ENV` and **Value** to `production`.
+4. Click **Save**, then use it in any job:
+
+```bash
+echo "Environment: $APP_ENV"
+```
+
+### Local variables (one step)
+
+```bash
+APP_NAME="my-app"
+export APP_PORT=3000
+echo "$APP_NAME runs on port $APP_PORT"
+```
+
+These last only for that shell step.
+
+### Secret variables
+
+Never write passwords or tokens directly in a script.
+
+1. Go to **Manage Jenkins** → **Credentials** → **System** → **Global credentials** → **Add Credentials**.
+2. Choose **Secret text**, paste the value and set the ID to `api-token`.
+3. In the job, under **Build Environment** (**Environment** in newer versions), check **Use secret text(s) or file(s)**.
+4. Add a **Secret text** binding with variable `API_TOKEN` and credential `api-token`.
+5. Use it in the shell step:
+
+```bash
+echo "Token is $API_TOKEN"
+```
+
+The console shows `Token is ****`. Masking is not complete protection, so do not print secrets in real jobs.

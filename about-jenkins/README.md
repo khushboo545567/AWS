@@ -230,3 +230,121 @@ This creates `script.py` in the job workspace and runs it.
 aklkdl;aj
 Finished: SUCCESS
 ```
+
+## 7. Job Scheduling (Build Triggers)
+
+Scheduling runs a job automatically, for tasks such as backups, nightly builds and regular tests.
+
+| Trigger | What it does |
+|---------|--------------|
+| Build periodically | Builds at fixed times, even if the code has not changed |
+| Poll SCM | Checks the repo at fixed times and builds only if there are new commits |
+| GitHub hook trigger | GitHub notifies Jenkins on each push |
+
+### Schedule a job
+
+1. Open the job → **Configure**.
+2. Under **Build Triggers** (**Triggers** in newer versions), check **Build periodically**.
+3. Enter a schedule and click **Save**.
+
+### Cron syntax
+
+```text
+MINUTE  HOUR  DAY_OF_MONTH  MONTH  DAY_OF_WEEK
+```
+
+| Schedule | Meaning |
+|----------|---------|
+| `H/5 * * * *` | Every 5 minutes |
+| `H * * * *` | Once every hour |
+| `H 2 * * *` | Daily between 2:00 and 2:59 AM |
+| `30 9 * * 1-5` | Monday to Friday at 9:30 AM |
+| `H 0 * * 0` | Every Sunday between 12:00 and 12:59 AM |
+
+`H` spreads jobs out so they do not all start together. Times follow the server's time zone. To set one, add it as the first line:
+
+```text
+TZ=Asia/Kolkata
+30 9 * * *
+```
+
+## 8. Jenkins with GitHub
+
+Jenkins clones the repository into the job workspace and runs the build steps on that code.
+
+### Prerequisites
+
+```bash
+sudo apt install -y git
+```
+
+Also check that the **Git** and **GitHub** plugins are installed (**Manage Jenkins** → **Plugins**).
+
+### Connect the repository
+
+1. Create a **Freestyle project** named `github-job`.
+2. Under **Source Code Management**, select **Git**.
+3. Paste the repository URL: `https://github.com/<username>/<repo>.git`
+4. For a private repo, click **Add** under **Credentials**, choose **Username with password**, and use a GitHub **personal access token** as the password.
+5. Set **Branch Specifier** to `*/main`.
+6. Add an **Execute shell** step:
+
+```bash
+ls -la
+```
+
+7. Click **Save** → **Build Now**. The console output shows the clone and the repo files.
+
+### Build automatically on every push (webhook)
+
+1. In the job, under **Build Triggers**, check **GitHub hook trigger for GITScm polling** and save.
+2. In GitHub, open the repo → **Settings** → **Webhooks** → **Add webhook**.
+3. Set:
+   - **Payload URL:** `http://<your-server-ip>:8080/github-webhook/` (keep the last `/`)
+   - **Content type:** `application/json`
+   - **Events:** Just the push event
+4. Click **Add webhook**, run the job once manually, then push a commit.
+
+> GitHub must be able to reach your server. If port `8080` is limited to your IP, also allow GitHub's webhook IP ranges (listed under `hooks` at `https://api.github.com/meta`). If Jenkins runs on `localhost`, use **Poll SCM** instead.
+
+## 9. Email Notifications
+
+Jenkins can email you when a build fails or succeeds. The **Email Extension** plugin supports both.
+
+### Step 1: Create a Gmail App Password
+
+Turn on 2-Step Verification in your Google account, then create an **App Password**.
+
+### Step 2: Configure SMTP
+
+1. Install **Email Extension** from **Manage Jenkins** → **Plugins**, if missing.
+2. Go to **Manage Jenkins** → **System** → **Extended E-mail Notification**.
+3. Set:
+   - **SMTP server:** `smtp.gmail.com`
+   - **SMTP port:** `465`
+   - Under **Advanced**, check **Use SSL**
+   - **Credentials:** your Gmail address and App Password
+4. Under **Jenkins Location**, set **System Admin e-mail address** to the same Gmail address.
+5. Click **Save**.
+
+### Step 3: Add the notification to a job
+
+1. Open the job → **Configure**.
+2. Under **Post-build Actions**, add **Editable Email Notification**.
+3. Set **Project Recipient List** to your email.
+4. Set **Default Subject**:
+
+```text
+$PROJECT_NAME - Build #$BUILD_NUMBER - $BUILD_STATUS
+```
+
+5. Set **Default Content**:
+
+```text
+Job: $PROJECT_NAME
+Status: $BUILD_STATUS
+Logs: ${BUILD_URL}console
+```
+
+6. Click **Advanced Settings**. Under **Triggers**, keep or add **Failure - Any** and add **Success**, each sending to the **Recipient List**.
+7. Click **Save** → **Build Now** and check your inbox.

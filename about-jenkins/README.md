@@ -348,3 +348,80 @@ Logs: ${BUILD_URL}console
 
 6. Click **Advanced Settings**. Under **Triggers**, keep or add **Failure - Any** and add **Success**, each sending to the **Recipient List**.
 7. Click **Save** → **Build Now** and check your inbox.
+
+
+## 10. Transfer Multiple Files to a Remote Server
+
+Jenkins can copy build files to another server over SSH and run commands there.
+
+### Step 1: Create an SSH key (on the Jenkins server)
+
+```bash
+sudo -u jenkins mkdir -p /var/lib/jenkins/.ssh
+sudo -u jenkins ssh-keygen -t rsa -b 4096 -m PEM -f /var/lib/jenkins/.ssh/id_rsa -N ""
+sudo cat /var/lib/jenkins/.ssh/id_rsa.pub
+```
+
+### Step 2: Add the public key (on the remote server)
+
+```bash
+mkdir -p ~/.ssh ~/app
+nano ~/.ssh/authorized_keys   # paste the public key on a new line
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys
+```
+
+Allow port `22` on the remote server from the Jenkins server's IP.
+
+### Step 3: Configure Jenkins
+
+1. Install **Publish Over SSH** from **Manage Jenkins** → **Plugins**.
+2. Go to **Manage Jenkins** → **System** → **Publish over SSH**.
+3. Set **Path to key** to `/var/lib/jenkins/.ssh/id_rsa`.
+4. Under **SSH Servers**, click **Add**:
+   - **Name:** `remote-server`
+   - **Hostname:** remote server IP
+   - **Username:** for example `ubuntu`
+   - **Remote Directory:** `/home/ubuntu`
+5. Click **Test Configuration**. It should show **Success**. Save.
+
+### Step 4: Create the job
+
+1. Create a **Freestyle project** named `file-transfer-job`.
+2. Add an **Execute shell** step to create sample files:
+
+```bash
+mkdir -p dist
+echo "File one" > dist/file1.txt
+echo "File two" > dist/file2.txt
+echo 'print("aklkdl;aj")' > dist/script.py
+```
+
+3. Add the build step **Send files or execute commands over SSH** and set:
+   - **SSH Server:** `remote-server`
+   - **Source files:** `dist/**`
+   - **Remove prefix:** `dist`
+   - **Remote directory:** `app`
+   - **Exec command:**
+
+```bash
+ls -l /home/ubuntu/app
+python3 /home/ubuntu/app/script.py
+```
+
+4. Click **Save** → **Build Now**.
+
+### Source file patterns
+
+| Pattern | Files sent |
+|---------|------------|
+| `dist/**` | Everything inside `dist` |
+| `*.py` | All Python files in the workspace root |
+| `**/*.log` | All log files in any folder |
+| `a.txt, b.txt` | Only these two files |
+
+### Alternative: `scp` in Execute shell (no plugin)
+
+```bash
+scp -o StrictHostKeyChecking=accept-new dist/* ubuntu@<remote-ip>:/home/ubuntu/app/
+```

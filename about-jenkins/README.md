@@ -579,3 +579,213 @@ echo "Token is $API_TOKEN"
 ```
 
 The console shows `Token is ****`. Masking is not complete protection, so do not print secrets in real jobs.
+
+
+## 14. Jenkins Pipeline
+
+A **pipeline** defines the whole CI/CD process as code, divided into stages.
+
+```text
+pipeline → agent → stages → stage → steps
+```
+
+### Two ways to define a pipeline
+
+| Option | Where the code lives | Use |
+|--------|----------------------|-----|
+| Pipeline script | Written in the Jenkins UI | Learning and testing |
+| Pipeline script from SCM | `Jenkinsfile` in the Git repo | Real projects (versioned with the code) |
+
+### Pipeline script
+
+1. Click **New Item**, enter `pipeline-job`, select **Pipeline** and click **OK**.
+2. Under **Pipeline** → **Definition**, select **Pipeline script**.
+3. Paste the code below, click **Save** → **Build Now**.
+
+```groovy
+pipeline {
+    agent any
+    stages {
+        stage('Hello') {
+            steps {
+                echo 'Hello from Pipeline'
+            }
+        }
+    }
+}
+```
+
+### Pipeline script from SCM
+
+1. Add a file named `Jenkinsfile` to the root of your repo.
+2. In the job, set **Definition** to **Pipeline script from SCM**.
+3. Set **SCM** to **Git**, add the repo URL and credentials.
+4. Set **Branch** to `*/main` and **Script Path** to `Jenkinsfile`.
+5. Click **Save** → **Build Now**.
+
+## 15. Multiple Stages and Steps
+
+```groovy
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Building...'
+                sh 'echo "print(\'aklkdl;aj\')" > script.py'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh '''
+                    python3 --version
+                    python3 script.py
+                '''
+            }
+        }
+        stage('Deploy') {
+            steps {
+                echo 'Deploying...'
+            }
+        }
+    }
+}
+```
+
+Stages run in order. If one fails, the later stages are skipped.
+
+## 16. Retry
+
+`retry` runs a block again if it fails. The number is the total attempts.
+
+```groovy
+stage('Download') {
+    steps {
+        retry(3) {
+            sh 'curl -f https://example.com'
+        }
+    }
+}
+```
+
+## 17. Timeout
+
+`timeout` aborts a block that runs too long.
+
+```groovy
+stage('Long Task') {
+    steps {
+        timeout(time: 1, unit: 'MINUTES') {
+            sh 'sleep 30'
+        }
+    }
+}
+```
+
+**Retry with timeout** (each attempt gets 20 seconds):
+
+```groovy
+steps {
+    retry(3) {
+        timeout(time: 20, unit: 'SECONDS') {
+            sh 'sleep 5'
+        }
+    }
+}
+```
+
+**For the whole pipeline**, add this below `agent`:
+
+```groovy
+options {
+    timeout(time: 10, unit: 'MINUTES')
+}
+```
+
+## 18. Credentials
+
+Credentials store passwords, tokens and keys securely.
+
+**Path:** **Manage Jenkins** → **Credentials** → **System** → **Global credentials (unrestricted)** → **Add Credentials**
+
+| Kind | Use |
+|------|-----|
+| Username with password | GitHub token, Docker Hub |
+| Secret text | API keys |
+| SSH Username with private key | Remote servers |
+| Secret file | `.env` or config files |
+
+Give each credential a clear **ID**, because the pipeline refers to it by that ID.
+
+## 19. Environment Variables in Pipeline
+
+Create `api-token` (Secret text) and `docker-creds` (Username with password) first.
+
+```groovy
+pipeline {
+    agent any
+    environment {
+        APP_NAME  = 'my-app'                     // all stages
+        API_TOKEN = credentials('api-token')     // secret text
+        DOCKER    = credentials('docker-creds')  // gives DOCKER_USR and DOCKER_PSW
+    }
+    stages {
+        stage('Print') {
+            environment {
+                STAGE_ENV = 'test'               // this stage only
+            }
+            steps {
+                sh 'echo "$APP_NAME - $STAGE_ENV - build $BUILD_NUMBER"'
+                sh 'echo "User: $DOCKER_USR"'
+            }
+        }
+    }
+}
+```
+
+> Use single quotes in `sh` when using secrets, so the shell reads them and Groovy does not.
+
+## 20. Other Important Topics
+
+### Parameters, triggers and post actions
+
+```groovy
+pipeline {
+    agent any
+    parameters {
+        choice(name: 'ENVIRONMENT', choices: ['dev', 'test', 'prod'], description: 'Target')
+    }
+    triggers {
+        githubPush()
+    }
+    stages {
+        stage('Deploy') {
+            when {
+                expression { params.ENVIRONMENT == 'prod' }
+            }
+            steps {
+                echo 'Deploying to production'
+            }
+        }
+    }
+    post {
+        success { echo 'Build passed' }
+        failure {
+            emailext to: 'you@example.com',
+                     subject: "Failed: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                     body: "Logs: ${env.BUILD_URL}console"
+        }
+        always { cleanWs() }
+    }
+}
+```
+
+`cleanWs()` needs the **Workspace Cleanup** plugin. Run the job once so Jenkins registers the parameters and trigger.
+
+### Best practices
+
+- Keep the `Jenkinsfile` in Git
+- Back up `/var/lib/jenkins`
+- Keep Jenkins and plugins updated
+- Use agents for builds instead of the built-in node
+- Use **Pipeline Syntax** (link in the job) to generate step code

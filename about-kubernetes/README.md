@@ -51,3 +51,70 @@ flowchart LR
 ```
 
 You declare the **desired state** (for example, "run 3 copies of my app"), and Kubernetes continuously works to keep the actual state matching it.
+
+## Key Terminology
+
+### Cluster Basics
+
+| Term | Meaning |
+|---|---|
+| **Cluster** | A set of machines that Kubernetes manages as one system |
+| **Node** | A physical or virtual machine in the cluster |
+| **Control Plane** | Manages the cluster and decides what runs where |
+| **Worker Node** | A node that runs application workloads |
+
+### Control Plane Components
+
+| Component | Role |
+|---|---|
+| **API Server** | Entry point for all requests to the cluster |
+| **etcd** | Key-value store holding the cluster state |
+| **Scheduler** | Assigns new Pods to nodes |
+| **Controller Manager** | Runs controllers that keep the actual state matching the desired state |
+
+### Node Components
+
+| Component | Role |
+|---|---|
+| **kubelet** | Agent that makes sure containers in Pods are running |
+| **kube-proxy** | Handles network rules for Services (some network plugins replace it) |
+| **Container Runtime** | Runs the containers, e.g. containerd or CRI-O |
+
+### Workloads
+
+| Term | Meaning |
+|---|---|
+| **Pod** | Smallest deployable unit; holds one or more containers that share network and storage |
+| **ReplicaSet** | Keeps a set number of identical Pods running |
+| **Deployment** | Manages ReplicaSets, rolling updates and rollbacks |
+| **StatefulSet** | For apps needing stable identity and storage, e.g. databases |
+| **DaemonSet** | Runs a Pod on every eligible node, e.g. log collectors |
+| **Job** | Runs a task until it completes |
+| **CronJob** | Runs Jobs on a schedule |
+
+### Networking
+
+| Term | Meaning |
+|---|---|
+| **Service** | Stable address for accessing a group of Pods |
+| **Ingress** | HTTP/HTTPS routing rules from outside the cluster to Services; needs an Ingress controller |
+
+### Configuration and Storage
+
+| Term | Meaning |
+|---|---|
+| **ConfigMap** | Stores non-sensitive configuration |
+| **Secret** | Stores sensitive data; base64-encoded, **not encrypted by default** |
+| **Volume** | Storage accessible to containers in a Pod |
+| **PersistentVolume (PV)** | Storage in the cluster that outlives Pods |
+| **PersistentVolumeClaim (PVC)** | A request for storage |
+
+### Organization and Tools
+
+| Term | Meaning |
+|---|---|
+| **Namespace** | Logically separates resources within a cluster |
+| **Label** | Key-value tag attached to a resource |
+| **Selector** | Finds resources by their labels |
+| **Manifest** | YAML or JSON file describing the desired state |
+| **kubectl** | Command-line tool for interacting with the cluster |

@@ -119,8 +119,9 @@ You declare the **desired state** (for example, "run 3 copies of my app"), and K
 | **Manifest** | YAML or JSON file describing the desired state |
 | **kubectl** | Command-line tool for interacting with the cluster |
 
+---
 
-## 🏛️ Kubernetes Architecture
+## Kubernetes Architecture
 
 When you deploy Kubernetes, you get a **cluster**. It has two main parts:
 
@@ -148,7 +149,7 @@ flowchart TB
     KP --> API
 ```
 
-### 🧠 Control Plane Components
+### Control Plane Components
 
 | Component | What it does |
 |---|---|
@@ -157,7 +158,7 @@ flowchart TB
 | **etcd** | Key-value store holding all cluster data |
 | **Controller Manager** | Keeps the actual state of the cluster matching the desired state |
 
-### ⚙️ Worker Node Components
+### Worker Node Components
 
 | Component | What it does |
 |---|---|
@@ -166,7 +167,7 @@ flowchart TB
 | **Container Runtime** | Runs the containers, e.g. containerd or CRI-O |
 | **Pod** | Smallest deployable unit; containers run inside it |
 
-### 🔄 What Happens When You Create a Deployment
+### What Happens When You Create a Deployment
 
 1. `kubectl` sends the request to the **API Server**.
 2. The API Server validates it and stores it in **etcd**.
@@ -175,7 +176,7 @@ flowchart TB
 5. The **kubelet** on that node asks the **container runtime** to start the containers.
 6. The kubelet reports the Pod status back to the API Server.
 
-## 🐧 Installation on Linux (Minikube)
+## Installation on Linux (Minikube)
 
 ### Prerequisites
 

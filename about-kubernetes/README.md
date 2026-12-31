@@ -1,6 +1,6 @@
 # Kubernetes Notes
 
-## 📌 Introduction
+## Introduction
 
 **Kubernetes** (also called **K8s**) is an open-source container orchestration platform. It automates the deployment, scaling and management of containerized applications.
 
@@ -8,7 +8,7 @@ It was originally developed by Google and is now maintained by the **Cloud Nativ
 
 > The name comes from the Greek word for *helmsman* or *pilot*. **K8s** stands for "K", 8 letters, then "s".
 
-## ❓ Why Kubernetes?
+## Why Kubernetes?
 
 Docker is great for building and running containers. Managing many containers across multiple servers by hand is hard:
 
@@ -19,7 +19,7 @@ Docker is great for building and running containers. Managing many containers ac
 
 Kubernetes solves these problems.
 
-## ✨ Key Features
+## Key Features
 
 | Feature | Description |
 |---|---|
@@ -31,7 +31,7 @@ Kubernetes solves these problems.
 | **Service discovery** | Gives Pods stable names and addresses through Services |
 | **Config and secrets** | Manages configuration separately from container images |
 
-## ⚖️ Docker vs Kubernetes
+## Docker vs Kubernetes
 
 | Docker | Kubernetes |
 |---|---|
@@ -40,7 +40,7 @@ Kubernetes solves these problems.
 | Restarts containers using restart policies | Restarts and reschedules Pods, even onto another node |
 | Scaling is mostly manual | Supports automatic scaling |
 
-## 🔄 How It Works
+## How It Works
 
 ```mermaid
 flowchart LR

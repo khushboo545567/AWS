@@ -118,3 +118,115 @@ You declare the **desired state** (for example, "run 3 copies of my app"), and K
 | **Selector** | Finds resources by their labels |
 | **Manifest** | YAML or JSON file describing the desired state |
 | **kubectl** | Command-line tool for interacting with the cluster |
+
+
+## 🏛️ Kubernetes Architecture
+
+When you deploy Kubernetes, you get a **cluster**. It has two main parts:
+
+- **Control Plane (Master):** manages the cluster
+- **Worker Nodes:** run the applications inside Pods
+
+```mermaid
+flowchart TB
+    U[kubectl] --> API
+    subgraph CP[Control Plane]
+        API[API Server]
+        SCH[Scheduler] <--> API
+        CM[Controller Manager] <--> API
+        API <--> ETCD[(etcd)]
+    end
+    subgraph W[Worker Node - one of many]
+        KL[kubelet]
+        KP[kube-proxy]
+        CR[Container Runtime]
+        P[Pods]
+        KL --> CR --> P
+        KP -. network rules .-> P
+    end
+    KL <--> API
+    KP --> API
+```
+
+### 🧠 Control Plane Components
+
+| Component | What it does |
+|---|---|
+| **API Server** | Front door of the cluster; `kubectl` and all components communicate through it |
+| **Scheduler** | Assigns a node to each newly created Pod |
+| **etcd** | Key-value store holding all cluster data |
+| **Controller Manager** | Keeps the actual state of the cluster matching the desired state |
+
+### ⚙️ Worker Node Components
+
+| Component | What it does |
+|---|---|
+| **kubelet** | Agent on each node; makes sure containers are running in Pods |
+| **kube-proxy** | Maintains network rules for communication with Pods through Services |
+| **Container Runtime** | Runs the containers, e.g. containerd or CRI-O |
+| **Pod** | Smallest deployable unit; containers run inside it |
+
+### 🔄 What Happens When You Create a Deployment
+
+1. `kubectl` sends the request to the **API Server**.
+2. The API Server validates it and stores it in **etcd**.
+3. The **Controller Manager** creates a ReplicaSet, which creates the Pods.
+4. The **Scheduler** assigns each Pod to a node.
+5. The **kubelet** on that node asks the **container runtime** to start the containers.
+6. The kubelet reports the Pod status back to the API Server.
+
+## 🐧 Installation on Linux (Minikube)
+
+### Prerequisites
+
+- 2 CPUs or more, 2 GB free memory, 20 GB free disk space
+- Internet connection
+- Docker installed
+
+### 1. Allow your user to run Docker
+
+```bash
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+> Members of the `docker` group effectively have root access.
+
+### 2. Install kubectl
+
+```bash
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+kubectl version --client
+```
+
+### 3. Install Minikube
+
+```bash
+curl -LO https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube
+minikube version
+```
+
+### 4. Start the cluster
+
+```bash
+minikube start --driver=docker
+```
+
+### 5. Verify
+
+```bash
+minikube status
+kubectl get nodes
+kubectl get pods -A
+```
+
+The node should show `Ready`.
+
+### Stop or delete the cluster
+
+```bash
+minikube stop
+minikube delete
+```

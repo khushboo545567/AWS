@@ -231,3 +231,66 @@ The node should show `Ready`.
 minikube stop
 minikube delete
 ```
+
+## 📦 Pods
+
+A **Pod** is the smallest deployable unit in Kubernetes. It holds one or more containers that share:
+
+- The same IP address and ports
+- Storage volumes (when mounted)
+- The same node
+
+Most Pods run a single container. Extra **sidecar** containers are added for helper tasks such as logging or proxying.
+
+### 📝 Pod Manifest (`pod.yaml`)
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  labels:
+    app: nginx
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+      ports:
+        - containerPort: 80
+```
+
+| Field | Meaning |
+|---|---|
+| `apiVersion` | API version of the resource |
+| `kind` | Type of resource |
+| `metadata` | Name and labels |
+| `spec` | Desired state, including the containers |
+
+### 💻 Commands
+
+```bash
+kubectl apply -f pod.yaml                  # create the Pod
+kubectl get pods                           # list Pods
+kubectl get pods -o wide                   # show IP and node
+kubectl describe pod nginx-pod             # details and events
+kubectl logs nginx-pod                     # view logs
+kubectl exec -it nginx-pod -- sh           # open a shell inside
+kubectl port-forward pod/nginx-pod 8080:80 # visit http://localhost:8080
+kubectl delete pod nginx-pod               # delete the Pod
+```
+
+### 🔄 Pod Lifecycle
+
+| Phase | Meaning |
+|---|---|
+| **Pending** | Accepted, but containers are not all ready to run (e.g. scheduling or image pull) |
+| **Running** | Bound to a node and at least one container is running or starting |
+| **Succeeded** | All containers exited successfully |
+| **Failed** | All containers have stopped and at least one failed |
+| **Unknown** | Pod state cannot be determined |
+
+> `CrashLoopBackOff` is not a phase. It means a container keeps crashing and Kubernetes is waiting before restarting it.
+
+### ⚠️ Important
+
+A Pod you create directly is **not recreated** if it is deleted or its node fails. In real projects, use a **Deployment** to manage Pods.
